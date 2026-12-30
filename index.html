@@ -452,5 +452,44 @@ $('b').addEventListener('click',e=>{
   else if(G==='ch'&&d.c!==undefined)chClick(+d.r,+d.c);
 });
 </script>
+<script>
+// Montagsmaler: Bilder speichern und vergleichen
+(()=>{
+const KEY='montagsmaler-bilder';
+let bilder=[];
+try{const x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x))bilder=x}catch(e){}
+const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(bilder))}catch(e){}};
+
+function zeigen(){
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)';
+  o.innerHTML='<div class="row"><button data-a="zu">Zurück</button><button data-a="weg">Alle löschen</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:16px auto;max-width:900px">'+
+    bilder.slice().reverse().map(b=>`<figure style="margin:0;text-align:center"><svg viewBox="0 0 360 360">${b.svg}</svg><figcaption style="margin-top:10px"><b>${b.wort}</b><br>gemalt von ${b.maler}</figcaption></figure>`).join('')+'</div>';
+  o.addEventListener('click',e=>{
+    const a=e.target.dataset.a;
+    if(a==='zu')o.remove();
+    if(a==='weg'){
+      if(e.target.dataset.sicher){bilder=[];sichern();o.remove();document.querySelector('[data-vgl]')?.remove()}
+      else{e.target.dataset.sicher=1;e.target.textContent='Wirklich löschen?'}
+    }
+  });
+  document.body.appendChild(o);
+}
+function knopf(){
+  if(!bilder.length)return;
+  const k=document.createElement('button');
+  k.textContent='Vergleiche';k.dataset.vgl=1;k.onclick=zeigen;
+  $('pan').appendChild(k);
+}
+const aufloesen=drReveal,bereit=drReady;
+drReveal=function(){
+  const svg=$('b').innerHTML;
+  if(svg){bilder.push({wort:dword,maler:nm[cur],svg});bilder=bilder.slice(-30);sichern()}
+  aufloesen();knopf();
+};
+drReady=function(){bereit();knopf()};
+})();
+</script>
+
 </body>
 </html>
